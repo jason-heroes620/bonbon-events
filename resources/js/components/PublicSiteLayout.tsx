@@ -140,11 +140,11 @@ export default function PublicSiteLayout({
                     </div>
                     <div className="flex flex-row items-center gap-2">
                         <img
-                            src="/what-the-pets.png"
+                            src="/MyFirstPet.png"
                             alt=""
                             className="w-12 h-12"
                         />
-                        <p className="brand-name">What the Pets</p>
+                        <p className="brand-name">My First Pet</p>
                     </div>
                 </a>
 
