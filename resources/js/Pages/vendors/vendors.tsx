@@ -76,12 +76,12 @@ function buildListParams(params: ListParams): Record<string, string> {
     return result;
 }
 
-function buildVendorsUrl(params: ListParams): string {
-    const clean = buildListParams(params);
-    const query = new URLSearchParams(clean);
-    const queryString = query.toString();
-    return queryString ? `/vendors?${queryString}` : "/vendors";
-}
+// function buildVendorsUrl(params: ListParams): string {
+//     const clean = buildListParams(params);
+//     const query = new URLSearchParams(clean);
+//     const queryString = query.toString();
+//     return queryString ? `/vendors?${queryString}` : "/vendors";
+// }
 
 function Pagination({ links }: { links: PaginationLink[] }) {
     if (!links?.length) return null;
@@ -182,7 +182,7 @@ export default function VendorsIndex({ vendors, filters }: VendorsPageProps) {
                     </div>
 
                     <Link
-                        href={buildVendorsUrl({})}
+                        href="/vendors/create"
                         className={buttonVariants()}
                     >
                         Create Vendor

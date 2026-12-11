@@ -683,11 +683,11 @@ export default function VendorForm({
                 <div className="bg-green-600 px-2 py-1 rounded-full text-center">
                     <p className="text-sm font-medium text-white">Approved</p>
                 </div>
-            ) : (
+            ) : vendor?.vendor_status === "rejected" ? (
                 <div className="bg-red-500 px-2 py-1 rounded-full text-center">
                     <p className="text-sm font-medium text-white">Rejected</p>
                 </div>
-            )}
+            ) : ""}
 
             <div className="flex items-center justify-end gap-2">
                 <Button

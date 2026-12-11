@@ -170,6 +170,9 @@ export default function OrdersIndex({ orders, filters }: OrdersPageProps) {
                                         Subtotal
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
+                                        Discount
+                                    </th>
+                                    <th className="px-4 py-3 text-left font-medium">
                                         Charges
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
@@ -236,6 +239,11 @@ export default function OrdersIndex({ orders, filters }: OrdersPageProps) {
                                             </td>
                                             <td className="px-4 py-3">
                                                 {formatAmount(order.sub_total)}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                {formatAmount(
+                                                    order.discount_price ?? 0,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {formatAmount(
