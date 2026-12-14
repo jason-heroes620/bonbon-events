@@ -128,6 +128,8 @@ Route::middleware(['auth', 'verified', RejectVendorAccess::class])->group(functi
     Route::get('/events/{event}/booths/{booth}', [EventBoothsController::class, 'booth'])->name('events.booth');
 
     Route::get('/orders', [OrdersController::class, 'index'])->name('orders.index');
+    Route::get('/orders/create', [OrdersController::class, 'create'])->name('orders.create');
+    Route::post('/orders', [OrdersController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrdersController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/update-payment', [OrdersController::class, 'updatePayment'])
         ->name('orders.update-payment');

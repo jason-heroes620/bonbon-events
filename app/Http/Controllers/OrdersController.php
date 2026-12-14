@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApplicationEvent;
 use App\Models\Applications;
 use App\Models\Invoices;
 use App\Models\OrderCharges;
 use App\Models\OrderItems;
 use App\Models\Orders;
 use App\Models\Payments;
+use App\Models\Vendors;
 use App\Services\ActivityLogService;
 use App\Services\InvoiceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -80,6 +83,140 @@ class OrdersController extends Controller
                 'search' => $search,
             ],
         ]);
+    }
+
+    public function create(): Response
+    {
+        $vendors = Vendors::query()
+            ->where('is_active', true)
+            ->orderBy('vendor_name')
+            ->get(['vendor_id', 'vendor_name']);
+
+        $applications = Applications::query()
+            ->whereNotNull('vendor_id')
+            ->orderByDesc('created_at')
+            ->get(['application_id', 'application_code', 'vendor_id']);
+
+        $applicationIds = $applications->pluck('application_id')->all();
+
+        $eventsByApplicationId = collect();
+        if (!empty($applicationIds)) {
+            $eventsByApplicationId = ApplicationEvent::query()
+                ->leftJoin('events', 'application_events.event_id', '=', 'events.event_id')
+                ->whereIn('application_events.application_id', $applicationIds)
+                ->orderBy('events.event_start_date')
+                ->orderBy('events.event_name')
+                ->get([
+                    'application_events.application_id',
+                    'events.event_name',
+                ])
+                ->groupBy('application_id');
+        }
+
+        $applications = $applications->map(function ($application) use ($eventsByApplicationId) {
+            $names = ($eventsByApplicationId->get($application->application_id) ?? collect())
+                ->pluck('event_name')
+                ->filter()
+                ->values();
+
+            return [
+                'application_id' => $application->application_id,
+                'application_code' => $application->application_code,
+                'vendor_id' => $application->vendor_id,
+                'event_name' => $names->first(),
+                'event_count' => $names->count(),
+            ];
+        });
+
+        return Inertia::render('orders/create', [
+            'vendors' => $vendors,
+            'applications' => $applications,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'application_id' => ['nullable', 'uuid', 'exists:applications,application_id'],
+            'discount_price' => ['required', 'numeric', 'min:0'],
+            'charges_total' => ['required', 'numeric', 'min:0'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.item_description' => ['required', 'string', 'max:255'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:127'],
+            'items.*.price' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $application = Applications::query()
+            ->where('application_id', $validated['application_id'])
+            ->first(['application_id', 'application_code']);
+
+        // if (! $application) {
+        //     throw ValidationException::withMessages([
+        //         'application_id' => ['Application not found.'],
+        //     ]);
+        // }
+
+        $items = $validated['items'];
+
+        $subTotal = 0.0;
+        foreach ($items as $item) {
+            $subTotal += ((float) $item['price']) * ((int) $item['quantity']);
+        }
+        $subTotal = round($subTotal, 2);
+
+        $discount = round((float) $validated['discount_price'], 2);
+        if ($discount > $subTotal) {
+            throw ValidationException::withMessages([
+                'discount_price' => ['Discount cannot exceed subtotal.'],
+            ]);
+        }
+
+        $chargesTotal = round((float) $validated['charges_total'], 2);
+        $total = round(max(0.0, $subTotal - $discount) + $chargesTotal, 2);
+
+        $order = DB::transaction(function () use ($application, $items, $subTotal, $discount, $chargesTotal, $total) {
+            do {
+                $orderNo = Str::upper(Str::random(10));
+            } while (Orders::query()->where('order_no', $orderNo)->exists());
+
+            $order = Orders::create([
+                'order_no' => $orderNo,
+                'application_id' => $application->application_id ?? '',
+                'application_code' => $application->application_code ?? '',
+                'sub_total' => (string) $subTotal,
+                'total_price' => (string) $total,
+                'discount_price' => (string) $discount,
+                'charges_total' => (string) $chargesTotal,
+                'is_paid' => false,
+                'is_active' => true,
+            ]);
+
+            foreach ($items as $item) {
+                OrderItems::create([
+                    'order_id' => $order->order_id,
+                    'quantity' => (int) $item['quantity'],
+                    'price' => (string) round((float) $item['price'], 2),
+                    'item_description' => $item['item_description'],
+                    'is_active' => true,
+                ]);
+            }
+
+            if ($chargesTotal > 0) {
+                OrderCharges::create([
+                    'order_id' => $order->order_id,
+                    'charges_id' => null,
+                    'charges_name' => 'Charges',
+                    'charges_type' => 'F',
+                    'charges_rate' => (string) $chargesTotal,
+                    'charges_amount' => (string) $chargesTotal,
+                    'sort_order' => 1,
+                ]);
+            }
+
+            return $order;
+        });
+
+        return redirect()->route('orders.show', $order->order_id);
     }
 
     public function show(Orders $order): Response

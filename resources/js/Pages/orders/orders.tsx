@@ -147,6 +147,12 @@ export default function OrdersIndex({ orders, filters }: OrdersPageProps) {
                             </Button>
                         ) : null}
                     </div>
+                    <Link
+                        href="/orders/create"
+                        className={buttonVariants({ size: "sm" })}
+                    >
+                        Create Order
+                    </Link>
                 </div>
 
                 <div className="rounded-lg border bg-white">

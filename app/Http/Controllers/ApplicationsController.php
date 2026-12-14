@@ -469,7 +469,7 @@ class ApplicationsController extends Controller
         $order = Orders::query()
             ->where('application_id', $application->application_id)
             ->where('is_active', true)
-            ->orderByDesc('created_at')
+            ->orderBy('created_at')
             ->first(['order_id', 'order_no', 'sub_total', 'discount_price', 'charges_total', 'total_price', 'is_paid', 'created_at']);
 
         $orderCharges = collect();
