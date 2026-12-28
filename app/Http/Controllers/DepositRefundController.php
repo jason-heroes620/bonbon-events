@@ -9,7 +9,6 @@ use App\Models\DepositRefunds;
 use App\Models\Deposits;
 use App\Models\EventDeposits;
 use App\Models\Events;
-use App\Models\Orders;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response as ResponseFacade;
@@ -297,12 +296,20 @@ class DepositRefundController extends Controller
 
     private function getApprovedApplicationsForRefund(string $eventId, float $depositAmount)
     {
+        $eventName = (string) (Events::query()
+            ->where('event_id', $eventId)
+            ->value('event_name') ?? '');
+
         $rows = ApplicationEvent::query()
             ->leftJoin('applications', 'application_events.application_id', '=', 'applications.application_id')
             ->leftJoin('vendors', 'applications.vendor_id', '=', 'vendors.vendor_id')
             ->leftJoin('orders', function ($join) {
                 $join->on('applications.application_id', '=', 'orders.application_id')
                     ->where('orders.is_active', true);
+            })
+            ->join('order_items', function ($join) use ($eventName) {
+                $join->on('orders.order_id', '=', 'order_items.order_id')
+                    ->where('order_items.item_description', 'like', "Deposit - %{$eventName}%");
             })
             ->where('application_events.event_id', $eventId)
             ->where('application_events.application_status', 'approved')
@@ -321,6 +328,7 @@ class DepositRefundController extends Controller
                 'vendors.vendor_bank_account_no',
                 'orders.order_id',
                 'orders.is_paid',
+                'order_items.price as deposit_price',
             ])
             ->values();
 
@@ -342,22 +350,7 @@ class DepositRefundController extends Controller
         return $rows->map(function ($row) use ($depositAmount, $refundsByApplicationCode) {
             $isPaid = (bool) ($row->is_paid ?? false);
             $refund = $refundsByApplicationCode->get((string) $row->application_code);
-
-            $event = Events::query()
-                ->where('event_id', $row->event_id)
-                ->select('event_name')
-                ->first();
-
-            $deposit = Orders::query()
-                ->leftJoin('order_items', 'orders.order_id', '=', 'order_items.order_id')
-                ->where('application_code', $row->application_code)
-                ->where('order_items.item_description', 'like', "Deposit - %{$event->event_name}%")
-                // ->select('order_items.price')
-                // ->first()
-                // ->price;
-                ->value('order_items.price');
-
-            $deposit ??= 0.0; 
+            $deposit = (float) ($row->deposit_price ?? 0);
 
             return [
                 'application_id' => $row->application_id,
