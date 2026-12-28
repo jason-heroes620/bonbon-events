@@ -24,7 +24,7 @@ class DepositRefundController extends Controller
 
         $events = Events::query()
             ->where('is_active', true)
-            ->orderBy('event_start_date', 'asc')
+            ->orderBy('event_start_date', 'desc')
             ->orderBy('event_name', 'asc')
             ->get([
                 'event_id',

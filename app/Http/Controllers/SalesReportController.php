@@ -31,7 +31,7 @@ class SalesReportController extends Controller
 
         $events = DB::table('events')
             ->where('is_active', true)
-            ->orderBy('event_start_date')
+            ->orderBy('event_start_date', 'desc')
             ->orderBy('event_name')
             ->get([
                 'event_id',
