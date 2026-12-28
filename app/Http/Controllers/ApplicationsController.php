@@ -587,6 +587,24 @@ class ApplicationsController extends Controller
                 ->get();
 
             foreach ($applicationEvents as $applicationEvent) {
+                $confirmedBoothIds = ApplicationBooths::query()
+                    ->where('application_event_id', $applicationEvent->application_event_id)
+                    ->where('is_active', true)
+                    ->pluck('booth_id')
+                    ->filter()
+                    ->values();
+
+                if ($confirmedBoothIds->isNotEmpty()) {
+                    EventBooths::query()
+                        ->where('event_id', $applicationEvent->event_id)
+                        ->whereIn('booth_id', $confirmedBoothIds)
+                        ->where('occupied_by_application_event_id', $applicationEvent->application_event_id)
+                        ->update([
+                            'occupied' => false,
+                            'occupied_by_application_event_id' => null,
+                        ]);
+                }
+
                 ApplicationBooths::query()
                 ->where('application_event_id', $applicationEvent->application_event_id)
                 ->update([
