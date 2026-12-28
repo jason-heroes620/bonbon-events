@@ -307,7 +307,7 @@ class DepositRefundController extends Controller
                 $join->on('applications.application_id', '=', 'orders.application_id')
                     ->where('orders.is_active', true);
             })
-            ->join('order_items', function ($join) use ($eventName) {
+            ->leftJoin('order_items', function ($join) use ($eventName) {
                 $join->on('orders.order_id', '=', 'order_items.order_id')
                     ->where('order_items.item_description', 'like', "Deposit - %{$eventName}%");
             })
