@@ -5,6 +5,7 @@ import type { Vendor } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Pencil } from "lucide-react";
 
 type PaginationLink = {
     url: string | null;
@@ -248,11 +249,15 @@ export default function VendorsIndex({ vendors, filters }: VendorsPageProps) {
                                     <th className="px-4 py-3 text-left font-medium">
                                         Vendor
                                     </th>
+                                    
+                                    <th className="px-4 py-3 text-left font-medium">
+                                        User
+                                    </th>
                                     <th className="px-4 py-3 text-left font-medium">
                                         Email
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
-                                        User
+                                        Contact No.
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
                                         Active
@@ -284,13 +289,17 @@ export default function VendorsIndex({ vendors, filters }: VendorsPageProps) {
                                             <td className="px-4 py-3 font-medium">
                                                 {vendor.vendor_name}
                                             </td>
-                                            <td className="px-4 py-3 text-muted-foreground">
-                                                {vendor.vendor_email}
-                                            </td>
+                                            
                                             <td className="px-4 py-3 text-muted-foreground">
                                                 {vendor.user
                                                     ? `${vendor.user.name}`
                                                     : vendor.user_id}
+                                            </td>
+                                            <td className="px-4 py-3 text-muted-foreground">
+                                                {vendor.vendor_email}
+                                            </td>
+                                            <td className="px-4 py-3 text-muted-foreground">
+                                                {vendor.vendor_contact_no}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <span
@@ -342,7 +351,7 @@ export default function VendorsIndex({ vendors, filters }: VendorsPageProps) {
                                                             },
                                                         )}
                                                     >
-                                                        Edit
+                                                        <Pencil />
                                                     </Link>
                                                 </div>
                                             </td>

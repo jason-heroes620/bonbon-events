@@ -5,6 +5,7 @@ import type { Application, Event } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Pencil } from "lucide-react";
 
 type PaginationLink = {
     url: string | null;
@@ -183,19 +184,22 @@ export default function ApplicationsIndex({
                         <table className="w-full table-fixed text-sm">
                             <thead className="border-b bg-muted/40">
                                 <tr>
-                                    <th className="w-32 px-4 py-3 text-left font-medium">
+                                    <th className="w-20 px-4 py-3 text-left font-medium">
                                         Application Code
                                     </th>
                                     <th className="w-48 px-4 py-3 text-left font-medium">
                                         Vendor
                                     </th>
-                                    <th className="w-48 px-4 py-3 text-left font-medium">
+                                    <th className="w-20 px-4 py-3 text-left font-medium">
+                                        Contact No.
+                                    </th>
+                                    <th className="w-40 px-4 py-3 text-left font-medium">
                                         Events
                                     </th>
-                                    <th className="min-w-[220px] px-4 py-3 text-left font-medium">
+                                    <th className="w-55 px-4 py-3 text-left font-medium">
                                         Products
                                     </th>
-                                    <th className="w-28 px-4 py-3 text-left font-medium">
+                                    <th className="w-20 px-4 py-3 text-left font-medium">
                                         Payment
                                     </th>
                                     <th className="w-20 px-4 py-3 text-left font-medium">
@@ -229,6 +233,10 @@ export default function ApplicationsIndex({
                                                 {application.vendor
                                                     ?.vendor_name ?? ""}
                                             </td>
+                                            <td className="px-4 py-3 text-muted-foreground">
+                                                {application.vendor
+                                                    ?.vendor_contact_no ?? ""}
+                                            </td>
                                             <td className="px-4 py-3 text-muted-foreground text-xs">
                                                 {(application.events ?? [])
                                                     .map(
@@ -243,7 +251,7 @@ export default function ApplicationsIndex({
                                             <td className="px-4 py-3 align-top">
                                                 <div
                                                     className={cn(
-                                                        "whitespace-pre-wrap break-words text-muted-foreground text-xs",
+                                                        "whitespace-pre-wrap text-muted-foreground text-xs",
                                                     )}
                                                 >
                                                     {(application.events ?? [])
@@ -291,12 +299,12 @@ export default function ApplicationsIndex({
                                             <td className="px-4 py-3">
                                                 {application.order?.is_paid ===
                                                 true ? (
-                                                    <span className="text-emerald-800 text-xs">
-                                                        Paid
+                                                    <span className="text-emerald-800 text-xs font-bold">
+                                                        P
                                                     </span>
                                                 ) : (
-                                                    <span className="text-red-800 text-xs">
-                                                        Unpaid
+                                                    <span className="text-red-800 text-xs font-bold">
+                                                        U
                                                     </span>
                                                 )}
                                             </td>
@@ -335,7 +343,7 @@ export default function ApplicationsIndex({
                                                             },
                                                         )}
                                                     >
-                                                        Edit
+                                                        <Pencil />
                                                     </Link>
                                                 </div>
                                             </td>
